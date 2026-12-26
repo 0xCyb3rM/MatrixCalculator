@@ -244,15 +244,10 @@ public:
         return true;
     }
 
-    // --- Power & Divide : Binary Exponentiation O(n^3 log k) ---
+    // --- Power & Divide
     Matrix power(int exp) const {
         Matrix result = Matrix::identity(rows);
-        Matrix base = *this;
-        while (exp > 0) {
-            if (exp & 1) result = result.multiply(base);
-            exp >>= 1;
-            if (exp > 0) base = base.multiply(base);
-        }
+        for (int i=0; i<exp; i++) result = result.multiply(*this);
         return result;
     }
 
