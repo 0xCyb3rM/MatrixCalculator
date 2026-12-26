@@ -8,15 +8,15 @@
 
 using namespace std;
 
-const double EPS = 1e-5f; // anything below it = 0
+const float EPS = 1e-5f; // anything below it = 0
 
 class Complex {
 private:
-    double real;
-    double imag;
+    float real;
+    float imag;
 
     // formats a single float cleanly without trailing zeros or -0
-    static string formatFloat(double v) {
+    static string formatFloat(float v) {
         if (fabs(v) < EPS) v = 0.0f;
         
         ostringstream ss; ss << fixed << setprecision(4) << v; // sets precision to 4 digits
@@ -38,14 +38,14 @@ private:
     }
 
 public:
-    Complex(double r = 0.0f, double i = 0.0f) : real(r), imag(i) {} // constructor with parameter list
+    Complex(float r = 0.0f, float i = 0.0f) : real(r), imag(i) {} // constructor with parameter list
 
     // getters
-    double getReal() const { return real; }
-    double getImag() const { return imag; }
+    float getReal() const { return real; }
+    float getImag() const { return imag; }
 
     // absolute (magnitude)
-    double abs() const {
+    float abs() const {
         return sqrt(real * real + imag * imag);
     }
 
@@ -71,7 +71,7 @@ public:
 
     // defines division
     Complex operator/(const Complex& o) const {
-        double denom = o.real * o.real + o.imag * o.imag;
+        float denom = o.real * o.real + o.imag * o.imag;
         return Complex((real * o.real + imag * o.imag) / denom, (imag * o.real - real * o.imag) / denom);
     }
 
@@ -107,9 +107,9 @@ public:
         if (iPos == string::npos) {
             // Pure real number
             char* endPtr = nullptr;
-            double val = strtod(token.c_str(), &endPtr);
+            float val = strtod(token.c_str(), &endPtr);
             if (endPtr != token.c_str() + token.size()) return false;
-            out = Complex(static_cast<double>(val), 0.0f);
+            out = Complex(static_cast<float>(val), 0.0f);
             return true;
         }
 
@@ -129,14 +129,14 @@ public:
 
         if (split == string::npos) {
             // Pure imaginary: "i", "-i", "+i", "4.5i", "-2i"
-            double im = 0.0f;
+            float im = 0.0f;
             if (body.empty() || body == "+") im = 1.0f;
             else if (body == "-") im = -1.0f;
             else {
                 char* endPtr = nullptr;
-                double val = strtod(body.c_str(), &endPtr);
+                float val = strtod(body.c_str(), &endPtr);
                 if (endPtr != body.c_str() + body.size()) return false;
-                im = static_cast<double>(val);
+                im = static_cast<float>(val);
             }
             out = Complex(0.0f, im);
             return true;
@@ -147,20 +147,20 @@ public:
         string iStr = body.substr(split);
 
         char* endR = nullptr;
-        double rVal = strtod(rStr.c_str(), &endR);
+        float rVal = strtod(rStr.c_str(), &endR);
         if (endR != rStr.c_str() + rStr.size()) return false;
 
-        double iVal = 0.0f;
+        float iVal = 0.0f;
         if (iStr == "+") iVal = 1.0f;
         else if (iStr == "-") iVal = -1.0f;
         else {
             char* endI = nullptr;
-            double v = strtod(iStr.c_str(), &endI);
+            float v = strtod(iStr.c_str(), &endI);
             if (endI != iStr.c_str() + iStr.size()) return false;
-            iVal = static_cast<double>(v);
+            iVal = static_cast<float>(v);
         }
 
-        out = Complex(static_cast<double>(rVal), iVal);
+        out = Complex(static_cast<float>(rVal), iVal);
         return true;
     }
 };
