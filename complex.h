@@ -77,8 +77,8 @@ public:
 
     //  Converts the complex to string for printing
     string toString() const {
-        bool hasReal = fabs(real) >= EPS;
-        bool hasImag = fabs(imag) >= EPS;
+        bool hasReal = formatFloat(real) != "0";
+        bool hasImag = formatFloat(imag) != "0";
 
         if (!hasReal && !hasImag) return "0";
         if (!hasImag) return formatFloat(real);
@@ -100,7 +100,16 @@ public:
 
     // Strict parser for expressions like: "5", "-2.5", "3+4i", "3-i", "-2i", "i"
     static bool parse(const string& token, Complex& out) {
+        if (!parseValue(token, out)) return false;
+        return isfinite(out.real) && isfinite(out.imag);
+    }
+
+private:
+    static bool parseValue(const string& token, Complex& out) {
         if (token.empty()) return false;
+
+        // Only these characters are allowed (rejects hex, inf, nan, tabs)
+        if (token.find_first_not_of("0123456789.+-eEi") != string::npos) return false;
 
         // Check if expression contains 'i' (imaginary component)
         size_t iPos = token.find('i');

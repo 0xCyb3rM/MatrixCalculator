@@ -122,7 +122,6 @@ public:
         for (int i = 0; i < rows; ++i) {
             for (int k = 0; k < cols; ++k) {
                 Complex a_ik = data[i][k];
-                if (a_ik.isZero()) continue;
                 for (int j = 0; j < o.cols; ++j) {
                     res.data[i][j] = res.data[i][j] + (a_ik * o.data[k][j]);
                 }
@@ -149,6 +148,13 @@ public:
                 temp[i][j] = data[i][j];
 
         result = Complex(1.0f, 0.0f);
+        // Tolerance relative to the largest element in the matrix
+        float maxAbs = 0.0f;
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                if (data[i][j].abs() > maxAbs) maxAbs = data[i][j].abs();
+        float tol = maxAbs * n * 1e-6f;
+
         for (int i = 0; i < n; ++i) {
             // Partial pivoting: pick row with largest magnitude in column i
             int pivot = i;
@@ -156,7 +162,7 @@ public:
                 if (temp[r][i].abs() > temp[pivot][i].abs())
                     pivot = r;
             }
-            if (temp[pivot][i].isZero()) {
+            if (temp[pivot][i].abs() <= tol) {
                 result = Complex(0.0f, 0.0f);
                 return true;
             }
@@ -191,6 +197,13 @@ public:
             }
         }
 
+        // Tolerance relative to the largest element in the matrix
+        float maxAbs = 0.0f;
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                if (data[i][j].abs() > maxAbs) maxAbs = data[i][j].abs();
+        float tol = maxAbs * n * 1e-6f;
+
         // Gauss-Jordan elimination with partial pivoting
         for (int i = 0; i < n; ++i) {
             int pivot = i;
@@ -198,7 +211,7 @@ public:
                 if (left[r][i].abs() > left[pivot][i].abs())
                     pivot = r;
             }
-            if (left[pivot][i].isZero()) return false; // Singular matrix
+            if (left[pivot][i].abs() <= tol) return false; // Singular matrix
 
             if (pivot != i) {
                 for (int c = 0; c < n; ++c) {
